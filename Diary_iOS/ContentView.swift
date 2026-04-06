@@ -8,14 +8,46 @@
 import SwiftUI
 
 struct ContentView: View {
+    
+    @State private var viewModel = DiaryViewModel()
+    
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        NavigationStack {
+            List(viewModel.diaries) { diary in
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Text(diary.emotion)
+                            .font(.title)
+                        
+                        Text(diary.date)
+                            .font(.subheadline)
+                            .foregroundStyle(.gray)
+                        
+                        Spacer()
+                        
+                        Text(diary.writer)
+                            .font(.caption)
+                            .fontWeight(.bold)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(Color.blue.opacity(0.1))
+                            .cornerRadius(8)
+                    }
+                    
+                    Text(diary.content)
+                        .font(.body)
+                        .multilineTextAlignment(.leading)
+                }
+                .padding(.vertical, 4)
+            }
+            .navigationTitle("나의 한 줄 회고 📖")
+            .task {
+                await viewModel.fetchDiaries()
+            }
+            .refreshable {
+                await viewModel.fetchDiaries()
+            }
         }
-        .padding()
     }
 }
 
