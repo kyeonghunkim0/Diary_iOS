@@ -11,6 +11,8 @@ struct ContentView: View {
     
     @State private var viewModel = DiaryViewModel()
     
+    @State private var showWritingSheet: Bool = false
+    
     var body: some View {
         NavigationStack {
             List(viewModel.diaries) { diary in
@@ -46,6 +48,18 @@ struct ContentView: View {
             }
             .refreshable {
                 await viewModel.fetchDiaries()
+            }
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showWritingSheet = true
+                    } label: {
+                        Image(systemName: "plus")
+                    }
+                }
+            }
+            .sheet(isPresented: $showWritingSheet) {
+                WriteDiaryView(viewModel: viewModel)
             }
         }
     }
